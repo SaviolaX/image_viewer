@@ -80,10 +80,15 @@ try {
         try {
             if ($existing[$relative]) {
                 $saved = Join-Path $backup $relative
-                # A failed copy may have left the original intact but still locked.
-                if (!(Test-Path -LiteralPath $destination -PathType Leaf) -or
-                    (Get-FileHash -LiteralPath $saved).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) {
-                    Copy-FileWithRetry $saved $destination
+                try { Copy-FileWithRetry $saved $destination }
+                catch {
+                    # A failed copy may have left the original intact but still locked.
+                    $same = $false
+                    try {
+                        $same = (Test-Path -LiteralPath $destination -PathType Leaf) -and
+                            ((Get-FileHash -LiteralPath $saved).Hash -eq (Get-FileHash -LiteralPath $destination).Hash)
+                    } catch { }
+                    if (!$same) { throw }
                 }
             } elseif (Test-Path -LiteralPath $destination -PathType Leaf) {
                 Remove-Item -LiteralPath $destination -Force
