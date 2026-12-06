@@ -10,6 +10,18 @@ $changed = [System.Collections.Generic.List[string]]::new()
 $existing = @{}
 $parentExited = $false
 
+# Antivirus scanners and indexers can briefly lock freshly written files,
+# so a single sharing violation must not fail the whole update or rollback.
+function Copy-FileWithRetry([string]$From, [string]$To) {
+    for ($attempt = 1; ; $attempt++) {
+        try { [IO.File]::Copy($From, $To, $true); return }
+        catch {
+            if ($attempt -ge 5) { throw }
+            Start-Sleep -Milliseconds (200 * $attempt)
+        }
+    }
+}
+
 try {
     if (!(Test-Path -LiteralPath (Join-Path $target 'ImageViewer.exe') -PathType Leaf)) {
         throw 'Application executable was not found.'
@@ -53,7 +65,7 @@ try {
         $destination = Join-Path $target $relative
         [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null
         $changed.Add($relative)
-        [IO.File]::Copy($file.FullName, $destination, $true)
+        Copy-FileWithRetry $file.FullName $destination
     }
     if (!$settings.NoRestart) {
         Start-Process -FilePath (Join-Path $target 'ImageViewer.exe') -WorkingDirectory $target
@@ -71,7 +83,7 @@ try {
                 # A failed copy may have left the original intact but still locked.
                 if (!(Test-Path -LiteralPath $destination -PathType Leaf) -or
                     (Get-FileHash -LiteralPath $saved).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) {
-                    [IO.File]::Copy($saved, $destination, $true)
+                    Copy-FileWithRetry $saved $destination
                 }
             } elseif (Test-Path -LiteralPath $destination -PathType Leaf) {
                 Remove-Item -LiteralPath $destination -Force
