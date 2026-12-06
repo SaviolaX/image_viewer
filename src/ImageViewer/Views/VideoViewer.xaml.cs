@@ -26,6 +26,14 @@ public partial class VideoViewer : UserControl
     private CancellationTokenSource? previewRequest;
     public bool IsPlaying => playing;
 
+    public void Rotate(int degrees)
+    {
+        if (SourcePath is null) return;
+        // LayoutTransform swaps available dimensions at quarter turns, keeping the frame fitted.
+        // The existing decoder, playback position and controls are unaffected.
+        VideoRotation.Angle = ((VideoRotation.Angle + degrees) % 360 + 360) % 360;
+    }
+
     public VideoViewer()
     {
         InitializeComponent();
@@ -110,6 +118,7 @@ public partial class VideoViewer : UserControl
 
     public void Close()
     {
+        VideoRotation.Angle = 0;
         timer.Stop();
         previewRequest?.Cancel();
         previewRequest?.Dispose();

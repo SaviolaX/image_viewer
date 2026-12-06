@@ -49,9 +49,11 @@ public partial class MainWindow : Window
             var args = Environment.GetCommandLineArgs();
             if (args.Length > 1) await model.OpenAsync(args[1]);
             await cleanup;
+            if (UpdateService.CanInstall) await CheckUpdatesAsync(false);
         };
         Closed += (_, _) =>
         {
+            updateLifetime.Cancel();
             model.Dispose();
             VideoPlayer.Close();
             foreach (var request in thumbnailRequests.Values) { request.Cancel(); request.Dispose(); }
@@ -76,7 +78,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Filter = "Фото та відео|*.jpg;*.jpeg;*.png;*.bmp;*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mpg;*.mpeg|Зображення|*.jpg;*.jpeg;*.png;*.bmp|Відео|*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mpg;*.mpeg",
+            Filter = FolderService.OpenFileFilter,
             Title = "Відкрити фото або відео"
         };
         if (dialog.ShowDialog(this) == true)
@@ -100,8 +102,14 @@ public partial class MainWindow : Window
     private async void Next_Click(object sender, RoutedEventArgs e) => await model.MoveAsync(1);
     private void Fit_Click(object sender, RoutedEventArgs e) => Viewport.Fit();
     private void Actual_Click(object sender, RoutedEventArgs e) => Viewport.ActualSize();
-    private void Left_Click(object sender, RoutedEventArgs e) => Viewport.Rotate(-90);
-    private void Right_Click(object sender, RoutedEventArgs e) => Viewport.Rotate(90);
+    private void Left_Click(object sender, RoutedEventArgs e) => RotateCurrent(-90);
+    private void Right_Click(object sender, RoutedEventArgs e) => RotateCurrent(90);
+
+    private void RotateCurrent(int degrees)
+    {
+        if (model.VideoPath is not null) VideoPlayer.Rotate(degrees);
+        else Viewport.Rotate(degrees);
+    }
     private void ZoomIn_Click(object sender, RoutedEventArgs e) => Viewport.Zoom(1.2);
     private void ZoomOut_Click(object sender, RoutedEventArgs e) => Viewport.Zoom(1 / 1.2);
 
@@ -267,7 +275,7 @@ public partial class MainWindow : Window
         else if (e.Key == Key.D1 || e.Key == Key.NumPad1) Viewport.ActualSize();
         else if (e.Key is Key.Add or Key.OemPlus) Viewport.Zoom(1.2);
         else if (e.Key is Key.Subtract or Key.OemMinus) Viewport.Zoom(1 / 1.2);
-        else if (e.Key == Key.R) Viewport.Rotate(Keyboard.Modifiers == ModifierKeys.Shift ? -90 : 90);
+        else if (e.Key == Key.R) RotateCurrent(Keyboard.Modifiers == ModifierKeys.Shift ? -90 : 90);
         else return;
         e.Handled = true;
     }
@@ -338,7 +346,8 @@ public partial class MainWindow : Window
         zoom.Items.Add(ActionItem("Вписати у вікно", Fit_Click, "F"));
         zoom.Items.Add(ActionItem("100%", Actual_Click, "1"));
         menu.Items.Add(zoom);
-        var rotation = new MenuItem { Header = "Поворот", Icon = Glyph("\uE7AD"), IsEnabled = model.Image is not null };
+        var rotation = new MenuItem { Header = "Поворот", Icon = Glyph("\uE7AD"),
+            IsEnabled = model.Image is not null || model.VideoPath is not null };
         rotation.Items.Add(ActionItem("Вліво на 90°", Left_Click, "Shift+R"));
         rotation.Items.Add(ActionItem("Вправо на 90°", Right_Click, "R"));
         menu.Items.Add(rotation);

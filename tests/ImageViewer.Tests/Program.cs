@@ -21,6 +21,7 @@ internal static class Program
         Directory.CreateDirectory(directory);
         try
         {
+            UpdateTests.Run(directory);
             var pixels = new byte[400 * 200 * 4];
             Array.Fill<byte>(pixels, 180);
             var bitmap = BitmapSource.Create(400, 200, 96, 96, PixelFormats.Bgra32, null, pixels, 400 * 4);
@@ -100,6 +101,19 @@ internal static class Program
 
             var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             app.InitializeComponent();
+            CheckVideoRotation(bitmap);
+            var formatsFolder = Path.Combine(directory, "formats");
+            Directory.CreateDirectory(formatsFolder);
+            var addedFormats = new[] { "3gp", "3g2", "mkv", "webm", "ts", "m2ts", "mts", "asf" };
+            foreach (var extension in addedFormats)
+                File.WriteAllText(Path.Combine(formatsFolder, $"clip.{extension.ToUpperInvariant()}"), "invalid media");
+            var formatEntries = FolderService.ReadDirectory(formatsFolder, CancellationToken.None);
+            Check(formatEntries.Length == addedFormats.Length && formatEntries.All(entry => entry.IsVideo),
+                "Additional video containers are discovered case-insensitively as video");
+            var filterParts = FolderService.OpenFileFilter.Split('|');
+            Check(addedFormats.All(extension => filterParts[1].Split(';').Contains("*." + extension)
+                && filterParts[5].Split(';').Contains("*." + extension)),
+                "Combined and video file dialogs include additional containers");
             var window = new MainWindow();
             window.Show();
             window.SetCarouselVisibility(true, false);
@@ -259,7 +273,16 @@ internal static class Program
                     var seek = (Slider)videoView.FindName("Seek");
                     seek.Value = Math.Min(1, seek.Maximum / 2);
                     Check(player.Position.TotalSeconds > 0, "Timeline seeks video");
+                    var pausedPosition = player.Position;
+                    videoView.Rotate(90);
+                    videoView.UpdateLayout();
+                    Check(ReferenceEquals(mediaHost.Children[0], player) && !videoView.IsPlaying
+                        && Math.Abs((player.Position - pausedPosition).TotalMilliseconds) < 100,
+                        "Rotating paused video retains decoder and seek position without autoplay");
                     videoView.TogglePlayback();
+                    videoView.Rotate(-90);
+                    Check(videoView.IsPlaying && ReferenceEquals(mediaHost.Children[0], player),
+                        "Rotating playing video retains active playback and decoder");
                     Check(((Button)videoView.FindName("PlayButton")).Content.Equals("❚❚"),
                         "Video resumes through playback control");
                     ((Slider)videoView.FindName("Volume")).Value = 0.25;
@@ -314,6 +337,42 @@ internal static class Program
             return 1;
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void CheckVideoRotation(BitmapSource bitmap)
+    {
+        var view = new VideoViewer { SourcePath = @"C:\rotation-test.mp4" };
+        var surface = (Grid)view.FindName("VideoSurface");
+        var poster = (Image)view.FindName("Poster");
+        poster.Source = bitmap;
+        void Layout()
+        {
+            view.Measure(new Size(800, 600));
+            view.Arrange(new Rect(0, 0, 800, 600));
+            view.UpdateLayout();
+        }
+        Layout();
+        var original = surface.RenderSize;
+        var play = (Button)view.FindName("PlayButton");
+        var controlsPosition = play.TranslatePoint(new Point(), view);
+        view.Rotate(90);
+        Layout();
+        Check(Math.Abs(surface.ActualWidth - original.Height) < 1
+            && Math.Abs(surface.ActualHeight - original.Width) < 1,
+            "Quarter-turn video swaps available dimensions to fit without clipping");
+        Near(play.TranslatePoint(new Point(), view), controlsPosition, "Video rotation leaves playback controls fixed");
+        var posterDirection = poster.TranslatePoint(new Point(1, 0), view) - poster.TranslatePoint(new Point(), view);
+        Check(Math.Abs(posterDirection.X) < 0.001 && posterDirection.Y > 0,
+            "Video poster rotates clockwise with the frame");
+        for (int i = 0; i < 3; i++) view.Rotate(90);
+        Layout();
+        Near(surface.TranslatePoint(new Point(), view), new Point(), "Four video rotations restore frame origin");
+        view.Rotate(-90);
+        Check(((RotateTransform)surface.LayoutTransform).Angle == 270, "Counterclockwise rotation wraps correctly");
+        view.SourcePath = @"C:\next-video.mp4";
+        Check(((RotateTransform)surface.LayoutTransform).Angle == 0 && poster.Source is null,
+            "Changing video resets rotation and stale poster");
+        view.Close();
     }
 
     private static void CheckFileSorting(string directory)

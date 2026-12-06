@@ -6,8 +6,15 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid x:Name="MediaHost" Background="Transparent"/>
-        <Image x:Name="Poster" Stretch="Uniform" IsHitTestVisible="False"/>
+        <Grid ClipToBounds="True">
+            <Grid x:Name="VideoSurface">
+                <Grid.LayoutTransform>
+                    <RotateTransform x:Name="VideoRotation"/>
+                </Grid.LayoutTransform>
+                <Grid x:Name="MediaHost" Background="Transparent"/>
+                <Image x:Name="Poster" Stretch="Uniform" IsHitTestVisible="False"/>
+            </Grid>
+        </Grid>
         <Button x:Name="CenterPlay" Click="Play_Click" Content="▶" FontSize="28"
                 Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center"
                 IsEnabled="{Binding IsEnabled, ElementName=PlayButton}"

@@ -9,7 +9,20 @@ public static class FolderService
     private static readonly HashSet<string> Extensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".bmp" };
     private static readonly HashSet<string> VideoExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mpg", ".mpeg" };
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mpg", ".mpeg",
+            ".3gp", ".3g2", ".mkv", ".webm", ".ts", ".m2ts", ".mts", ".asf"
+        };
+
+    public static string OpenFileFilter { get; } = BuildOpenFileFilter();
+
+    private static string BuildOpenFileFilter()
+    {
+        var images = string.Join(";", Extensions.Select(extension => "*" + extension));
+        var videos = string.Join(";", VideoExtensions.Select(extension => "*" + extension));
+        return $"Фото та відео|{images};{videos}|Зображення|{images}|Відео|{videos}";
+    }
 
     public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
     public static bool IsSupported(string path) => Extensions.Contains(Path.GetExtension(path)) || IsVideo(path);

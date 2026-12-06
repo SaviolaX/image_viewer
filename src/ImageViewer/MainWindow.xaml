@@ -109,6 +109,9 @@
         <Border Style="{StaticResource GlassPanel}" Padding="8,4" Margin="14,10,14,8">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button x:Name="UpdateButton" Content="&#xE895;" Style="{StaticResource IconButton}" Click="Updates_Click"
+                            ToolTip="Перевірити оновлення" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="Перевірити оновлення"/>
                     <Button x:Name="CarouselToggle" Content="&#xE8A9;" Style="{StaticResource IconButton}" Click="CarouselToggle_Click"
                             ToolTip="Показати / приховати карусель (C)" AutomationProperties.Name="Карусель"/>
                     <Button x:Name="ThemeButton" Click="Theme_Click" ToolTip="Тема всього застосунку">
@@ -292,7 +295,20 @@
                         <Button Content="100%" Click="Actual_Click" ToolTip="Оригінальний масштаб (1)"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource ImageControls}">
+                <Border>
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource ControlGroup}">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Image}" Value="{x:Null}"/>
+                                        <Condition Binding="{Binding VideoPath}" Value="{x:Null}"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <StackPanel Orientation="Horizontal">
                         <Button Content="&#xE7AD;" Style="{StaticResource IconButton}" Click="Left_Click"
                                 ToolTip="Повернути вліво (Shift+R)" AutomationProperties.Name="Повернути вліво"/>
