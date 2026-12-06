@@ -1,0 +1,38 @@
+using System.IO;
+using System.Runtime.InteropServices;
+using ImageViewer.Models;
+
+namespace ImageViewer.Services;
+
+public static class FolderService
+{
+    private static readonly HashSet<string> Extensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".bmp" };
+    private static readonly HashSet<string> VideoExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mpg", ".mpeg" };
+
+    public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
+    public static bool IsSupported(string path) => Extensions.Contains(Path.GetExtension(path)) || IsVideo(path);
+
+    public static ImageEntry[] Read(string file, CancellationToken token)
+        => ReadDirectory(Path.GetDirectoryName(file)!, token);
+
+    public static ImageEntry[] ReadDirectory(string directory, CancellationToken token)
+    {
+        var files = new List<string>();
+        foreach (var path in Directory.EnumerateFiles(directory))
+        {
+            token.ThrowIfCancellationRequested();
+            if (IsSupported(path))
+                files.Add(path);
+        }
+        files.Sort(NaturalCompare);
+        return files.Select(path => new ImageEntry(path)).ToArray();
+    }
+
+    public static int NaturalCompare(string? left, string? right) =>
+        StrCmpLogicalW(left ?? "", right ?? "");
+
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+    private static extern int StrCmpLogicalW(string left, string right);
+}

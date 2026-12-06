@@ -1,0 +1,41 @@
+<UserControl x:Class="ImageViewer.Views.VideoViewer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{DynamicResource CanvasBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid x:Name="MediaHost" Background="Transparent"/>
+        <Image x:Name="Poster" Stretch="Uniform" IsHitTestVisible="False"/>
+        <Button x:Name="CenterPlay" Click="Play_Click" Content="▶" FontSize="28"
+                Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center"
+                IsEnabled="{Binding IsEnabled, ElementName=PlayButton}"
+                ToolTip="Відтворити відео" AutomationProperties.Name="Відтворити відео"/>
+        <TextBlock x:Name="Message" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" MaxWidth="540" Margin="20"/>
+        <Border Grid.Row="1" Style="{StaticResource GlassPanel}" Padding="12,6" Margin="16,6,16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="PlayButton" Content="▶" Click="Play_Click" IsEnabled="False"
+                        ToolTip="Відтворити / пауза (Пробіл)" AutomationProperties.Name="Відтворити або призупинити"/>
+                <TextBlock x:Name="TimeLabel" Grid.Column="1" Text="0:00 / —" MinWidth="100" Margin="10,0"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                <Slider x:Name="Seek" Grid.Column="2" Minimum="0" Maximum="1" IsEnabled="False"
+                        VerticalAlignment="Center" Margin="8,0" IsMoveToPointEnabled="True"
+                        ValueChanged="Seek_Changed" AutomationProperties.Name="Позиція відео"/>
+                <Button x:Name="MuteButton" Grid.Column="3" Content="Звук" Click="Mute_Click"
+                        ToolTip="Увімкнути / вимкнути звук"/>
+                <Slider x:Name="Volume" Grid.Column="4" Minimum="0" Maximum="1" Value="0.5"
+                        VerticalAlignment="Center" ValueChanged="Volume_Changed"
+                        AutomationProperties.Name="Гучність"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
