@@ -6,7 +6,8 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid ClipToBounds="True">
+        <Grid x:Name="PlaybackSurface" ClipToBounds="True" Background="Transparent"
+              MouseLeftButtonUp="PlaybackSurface_MouseLeftButtonUp">
             <Grid x:Name="VideoSurface">
                 <Grid.LayoutTransform>
                     <RotateTransform x:Name="VideoRotation"/>

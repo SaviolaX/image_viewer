@@ -171,6 +171,71 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <Style x:Key="ScrollArrowButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="Delay" Value="350"/>
+        <Setter Property="Interval" Value="70"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border x:Name="Surface" Background="Transparent" CornerRadius="5">
+                        <Path Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                              Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource OutlineBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Surface" Property="Opacity" Value="0.35"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="FolderScrollBar" TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="20"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <DockPanel Background="{TemplateBinding Background}">
+                                <RepeatButton DockPanel.Dock="Top" Style="{StaticResource ScrollArrowButton}"
+                                              Content="M 0,4 L 4,0 L 8,4" Command="{x:Static ScrollBar.LineUpCommand}"
+                                              ToolTip="Прокрутити вгору" AutomationProperties.Name="Прокрутити вгору"/>
+                                <RepeatButton DockPanel.Dock="Bottom" Style="{StaticResource ScrollArrowButton}"
+                                              Content="M 0,0 L 4,4 L 8,0" Command="{x:Static ScrollBar.LineDownCommand}"
+                                              ToolTip="Прокрутити вниз" AutomationProperties.Name="Прокрутити вниз"/>
+                                <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                                       Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                       Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
+                                    <Track.Thumb>
+                                        <Thumb MinHeight="24">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Margin="6,2" CornerRadius="4" Background="{DynamicResource OutlineBrush}"/>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                </Track>
+                            </DockPanel>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

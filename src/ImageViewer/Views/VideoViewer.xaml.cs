@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ImageViewer.Services;
 
@@ -168,6 +169,12 @@ public partial class VideoViewer : UserControl
     }
 
     private void Play_Click(object sender, RoutedEventArgs e) => TogglePlayback();
+
+    private void PlaybackSurface_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        TogglePlayback();
+        e.Handled = true;
+    }
 
     private void Seek_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

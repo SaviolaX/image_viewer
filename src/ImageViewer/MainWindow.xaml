@@ -181,27 +181,6 @@
                     <Button Content="Відкрити папку" Click="OpenFolder_Click"/>
                 </StackPanel>
             </StackPanel>
-            <Border x:Name="CarouselPanel" VerticalAlignment="Bottom" Padding="4,8,4,5"
-                    ClipToBounds="True" SizeChanged="CarouselPanel_SizeChanged">
-                <Border.Style>
-                    <Style TargetType="Border" BasedOn="{StaticResource GlassPanel}">
-                        <Setter Property="Margin" Value="12,0,12,12"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Current.IsVideo}" Value="True">
-                                <Setter Property="Margin" Value="12,0,12,82"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <ItemsControl x:Name="Carousel" ItemsSource="{Binding Neighbors}" Focusable="False"
-                              ItemTemplate="{StaticResource Thumbnail}" PreviewMouseWheel="Carousel_MouseWheel">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <views:CenteredCarouselPanel ActiveIndex="{Binding NeighborIndex}"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </Border>
             <Border x:Name="SortingPanel" Visibility="Collapsed" HorizontalAlignment="Right"
                     Width="330" Background="{DynamicResource SidebarBrush}" Padding="16" Margin="6"
                     CornerRadius="20" BorderBrush="{DynamicResource GlassEdgeBrush}" BorderThickness="1">
@@ -243,6 +222,9 @@
                              Foreground="{DynamicResource TextBrush}" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource FolderScrollBar}"/>
+                        </ListBox.Resources>
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="Padding" Value="0"/>
@@ -267,6 +249,17 @@
                 </DockPanel>
             </Border>
         </Grid>
+        <Border x:Name="CarouselPanel" Grid.Row="2" Padding="4,8,4,5" Margin="26,8,26,0"
+                Style="{StaticResource GlassPanel}" ClipToBounds="True" SizeChanged="CarouselPanel_SizeChanged">
+            <ItemsControl x:Name="Carousel" ItemsSource="{Binding Neighbors}" Focusable="False"
+                          ItemTemplate="{StaticResource Thumbnail}" PreviewMouseWheel="Carousel_MouseWheel">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <views:CenteredCarouselPanel ActiveIndex="{Binding NeighborIndex}"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
         <Border Grid.Row="3" Style="{StaticResource GlassPanel}" Padding="10,5" Margin="14,8,14,0"
                 HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
