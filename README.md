@@ -171,6 +171,14 @@ $dotnet = "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe"
 Якщо SDK встановлено стандартним способом і доступно в PATH,
 замість `& $dotnet` можна використовувати `dotnet`.
 
+Іконка застосунку: `src/ImageViewer/Assets/App.ico` — графітова плитка
+з пейзажем, розміри 16–256 px для вікна та `.exe`.
+Для відтворення іконки з векторного оригіналу без додаткових залежностей:
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File tools/New-AppIcon.ps1
+```
+
 Тести — окремий Windows/WPF executable без тестового фреймворку.
 Перевіряють геометрію зуму, поворотів і зміни розміру; сортування;
 декодування, EXIF, звільнення файлів, обмежений розмір мініатюр,
