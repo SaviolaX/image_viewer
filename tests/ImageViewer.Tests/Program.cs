@@ -120,6 +120,7 @@ internal static class Program
             var model = (MainViewModel)window.DataContext;
             Pump(async () =>
             {
+                await GifTests.RunAsync(directory, window, model);
                 await model.OpenAsync(path);
                 Check(model.Image?.PixelWidth == 400, "Window opens image and binds viewport");
                 var first = model.MoveAsync(1);

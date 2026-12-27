@@ -7,7 +7,7 @@ namespace ImageViewer.Services;
 public static class FolderService
 {
     private static readonly HashSet<string> Extensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".bmp" };
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff" };
     private static readonly HashSet<string> VideoExtensions =
         new(StringComparer.OrdinalIgnoreCase)
         {
@@ -25,6 +25,7 @@ public static class FolderService
     }
 
     public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
+    public static bool IsGif(string path) => string.Equals(Path.GetExtension(path), ".gif", StringComparison.OrdinalIgnoreCase);
     public static bool IsSupported(string path) => Extensions.Contains(Path.GetExtension(path)) || IsVideo(path);
 
     public static ImageEntry[] Read(string file, CancellationToken token)

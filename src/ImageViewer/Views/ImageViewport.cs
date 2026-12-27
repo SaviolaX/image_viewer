@@ -2,11 +2,51 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using ImageViewer.Models;
 
 namespace ImageViewer.Views;
 
 public sealed class ImageViewport : FrameworkElement
 {
+    public static readonly DependencyProperty AnimationProperty = DependencyProperty.Register(
+        nameof(Animation), typeof(GifAnimation), typeof(ImageViewport),
+        new PropertyMetadata(null, (obj, _) => ((ImageViewport)obj).ResetAnimation()));
+    public GifAnimation? Animation
+    {
+        get => (GifAnimation?)GetValue(AnimationProperty);
+        set => SetValue(AnimationProperty, value);
+    }
+    private readonly DispatcherTimer animationTimer = new();
+    private int frameIndex;
+    private bool animationPaused;
+    internal BitmapSource? DisplayedFrame => Animation?.Frames[frameIndex] ?? Source;
+
+    private void ResetAnimation()
+    {
+        animationTimer.Stop();
+        frameIndex = 0;
+        animationPaused = false;
+        StartAnimation();
+        InvalidateVisual();
+    }
+
+    private void StartAnimation()
+    {
+        if (IsLoaded && !animationPaused && Animation is { Frames.Count: > 1 } animation)
+        {
+            animationTimer.Interval = animation.Delays[frameIndex];
+            animationTimer.Start();
+        }
+    }
+
+    public void ToggleAnimation()
+    {
+        animationPaused = !animationPaused;
+        animationTimer.Stop();
+        StartAnimation();
+    }
+
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source), typeof(BitmapSource), typeof(ImageViewport),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
@@ -39,6 +79,15 @@ public sealed class ImageViewport : FrameworkElement
     {
         ClipToBounds = true;
         Focusable = true;
+        animationTimer.Tick += (_, _) =>
+        {
+            if (Animation is not { } animation) return;
+            frameIndex = (frameIndex + 1) % animation.Frames.Count;
+            animationTimer.Interval = animation.Delays[frameIndex];
+            InvalidateVisual();
+        };
+        Loaded += (_, _) => StartAnimation();
+        Unloaded += (_, _) => animationTimer.Stop();
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
     }
 
@@ -108,7 +157,7 @@ public sealed class ImageViewport : FrameworkElement
         dc.DrawRectangle(Backdrop, null, new Rect(RenderSize));
         if (Source is null) return;
         dc.PushTransform(new MatrixTransform(matrix));
-        dc.DrawImage(Source, new Rect(0, 0, Source.PixelWidth, Source.PixelHeight));
+        dc.DrawImage(DisplayedFrame, new Rect(0, 0, Source.PixelWidth, Source.PixelHeight));
         dc.Pop();
     }
 

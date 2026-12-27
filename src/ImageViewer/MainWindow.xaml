@@ -144,7 +144,7 @@
             </DockPanel>
         </Border>
         <Grid Grid.Row="1" Margin="14,0" SizeChanged="ViewingArea_SizeChanged">
-            <views:ImageViewport x:Name="Viewport" Source="{Binding Image}" Backdrop="{DynamicResource CanvasBrush}"
+            <views:ImageViewport x:Name="Viewport" Source="{Binding Image}" Animation="{Binding Animation}" Backdrop="{DynamicResource CanvasBrush}"
                                  ContextMenuOpening="Viewport_ContextMenuOpening">
                 <views:ImageViewport.ContextMenu><ContextMenu/></views:ImageViewport.ContextMenu>
             </views:ImageViewport>

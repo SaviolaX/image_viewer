@@ -24,6 +24,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool isMultiSelect;
 
     [ObservableProperty] private BitmapSource? image;
+    [ObservableProperty] private GifAnimation? animation;
     [ObservableProperty] private ImageEntry? current;
     [ObservableProperty] private string status = "Відкрийте зображення, щоб почати";
     [ObservableProperty] private string title = "Image Viewer";
@@ -39,7 +40,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         if (IsSorting) return;
         if (!isFolder && !FolderService.IsSupported(path))
         {
-            Status = "Підтримуються JPEG, PNG, BMP та відео MP4, M4V, MOV, WMV, AVI, MPG, MPEG.";
+            Status = "Підтримуються JPEG, PNG, BMP, GIF, TIFF та відео.";
             return;
         }
         folderRequest?.Cancel();
@@ -47,6 +48,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var request = folderRequest = new CancellationTokenSource();
         var token = request.Token;
         imageRequest?.Cancel();
+        Animation = null;
         VideoPath = null;
         IsBusy = true;
         try
@@ -106,6 +108,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             : undo ? "Повернення файлів…" : $"Переміщення файлів: {selected.Length}…";
         folderRequest?.Cancel();
         imageRequest?.Cancel();
+        Animation = null;
         VideoPath = null;
         var oldCurrent = Current;
         var oldIndex = index;
@@ -165,6 +168,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         imageRequest?.Cancel();
         imageRequest?.Dispose();
         var request = imageRequest = new CancellationTokenSource();
+        Animation = null;
         VideoPath = null;
         index = next;
         Current = files[index];
@@ -192,11 +196,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
         Status = $"Завантаження {Current.Name}…";
         try
         {
-            var loaded = await Loader.LoadAsync(Current.Path, false, request.Token);
+            var gif = FolderService.IsGif(Current.Path)
+                ? await GifLoader.LoadAsync(Current.Path, request.Token) : null;
+            var loaded = gif?.Frames[0] ?? await Loader.LoadAsync(Current.Path, false, request.Token);
             if (request.IsCancellationRequested) return;
             Image = loaded;
+            Animation = gif;
             Status = $"{index + 1} / {files.Length}  •  {Current.Name}  •  {loaded.PixelWidth} × {loaded.PixelHeight}";
-            if (index + 1 < files.Length && !files[index + 1].IsVideo)
+            if (index + 1 < files.Length && !files[index + 1].IsVideo && !FolderService.IsGif(files[index + 1].Path))
                 _ = PrefetchAsync(files[index + 1].Path, request.Token);
         }
         catch (OperationCanceledException) { }
@@ -219,6 +226,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        Animation = null;
         imageRequest?.Cancel();
         folderRequest?.Cancel();
         imageRequest?.Dispose();

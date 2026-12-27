@@ -262,6 +262,11 @@ public partial class MainWindow : Window
         else if (FolderPanel.Visibility == Visibility.Visible) return;
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.None)
             CarouselToggle_Click(sender, e);
+        else if (e.Key == Key.Space && model.Animation is not null)
+        {
+            if (Keyboard.FocusedElement is Button or Slider) return;
+            Viewport.ToggleAnimation();
+        }
         else if (e.Key == Key.Space && model.VideoPath is not null)
         {
             // Sliders and buttons keep their own keyboard interaction.
