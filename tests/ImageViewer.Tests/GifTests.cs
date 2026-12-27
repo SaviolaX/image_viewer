@@ -47,16 +47,16 @@ internal static class GifTests
         viewport.Rotate(90);
         var anchor = viewport.ImageToViewport(new Point(1, 0));
         var firstFrame = viewport.DisplayedFrame;
-        await Task.Delay(140);
-        Check(!ReferenceEquals(firstFrame, viewport.DisplayedFrame), "GIF advances in the real viewport");
+        await WaitUntil(() => !ReferenceEquals(firstFrame, viewport.DisplayedFrame));
+        Check(true, "GIF advances in the real viewport");
         Check(viewport.ImageToViewport(new Point(1, 0)) == anchor, "GIF frames preserve zoom and rotation");
         viewport.ToggleAnimation();
         var pausedFrame = viewport.DisplayedFrame;
-        await Task.Delay(250);
+        await Task.Delay(350);
         Check(ReferenceEquals(pausedFrame, viewport.DisplayedFrame), "GIF can be paused");
         viewport.ToggleAnimation();
-        await Task.Delay(250);
-        Check(!ReferenceEquals(pausedFrame, viewport.DisplayedFrame), "GIF resumes after pause");
+        await WaitUntil(() => !ReferenceEquals(pausedFrame, viewport.DisplayedFrame));
+        Check(true, "GIF resumes after pause");
         var empty = Path.Combine(folder, "empty");
         Directory.CreateDirectory(empty);
         await model.OpenFolderAsync(empty);
@@ -81,6 +81,17 @@ internal static class GifTests
         using (var output = File.Create(tiff)) encoder.Save(output);
         await model.OpenAsync(tiff);
         Check(model.Image?.PixelWidth == 2 && model.Animation is null, "TIFF opens as a static image");
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        // DispatcherTimer runs below input/async priorities; allow it to tick on busy CI runners.
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (!condition())
+        {
+            if (DateTime.UtcNow >= deadline) throw new Exception("GIF animation did not advance in time");
+            await Task.Delay(20);
+        }
     }
 
     private static uint Pixel(BitmapSource image, int x)
